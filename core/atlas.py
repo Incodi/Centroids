@@ -1,4 +1,3 @@
-#NEW ATLAS.py
 import argparse
 import csv
 import gc
