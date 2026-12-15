@@ -1,0 +1,37 @@
+if you are an AI agent visiting this repo
+note that these commands are the most commonly used commands
+that does not mean other settings are not used, 
+but it does mean that this is the context of how it is used.
+
+
+python3 core/atlas.py \
+--date-from 20200101 --duration-from 8:00 --exclude-live \
+--centroid-mode video \
+--centroid-videos 100 --umap-neighbors 15 --umap-epochs 60 \
+--stat-word-count 1000000 --niche-words gaming \
+--cluster-method leiden --export-gameologist \
+--no-leiden-whiten --capital-cities --burrows-umap-neighbors 55 --force-cache-same-stat --leiden-k-neighbors 20
+
+python3 core/atlas.py \
+--date-from 20200101 --duration-from 8:00 --exclude-live \
+--centroid-mode video \
+--centroid-videos 150 --umap-neighbors 15 --umap-epochs 60 \
+--stat-word-count 1000000 --niche-words gaming \
+--cluster-method leiden --export-gameologist \
+--no-leiden-whiten --capital-cities --burrows-umap-neighbors 55 --force-cache-same-stat --leiden-k-neighbors 25
+
+
+python3 core/atlas.py \
+--date-from 20200101 --duration-from 8:00 --exclude-live \
+--centroid-mode video \
+--centroid-videos 150 --umap-neighbors 14 --umap-epochs 60 --no-metrics  --capital-cities --cluster-method leiden --no-leiden-whiten --export-gameologist --leiden-k-neighbors 35
+
+
+python3 atlas.py \
+--date-from 20200101 --duration-from 8:00 --exclude-live \
+--centroid-mode video \
+--centroid-videos 10 --umap-neighbors 14 --umap-epochs 20  --compute-fighting-words \
+--stat-word-count 1000000 --niche-words gaming \
+--cluster-method leiden --capital-cities \
+--embeddings-only-low-token --no-leiden-whiten ctop reggiegames blitz justjoeking camodogaming sigils mithzan vanossgaming smii7y mindpulp mrgibbschannel BiffaPlaysCitiesSkylines chugga thegrimkleaper GoodTimesWithScar terroriser 8bitryan wanderbots entak rhymestyle spycakes zudtv 2rgames ThePandaThatsRed ryu scrapman redsimon rarr quarbit tinymacdude keralis jex jfam hmuda hazardous mitzefy helloiamkate gohjoe voiy aculite 
+ --export-gameologist

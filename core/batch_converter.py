@@ -153,36 +153,43 @@ def _clean_vtt_line(line):
 def convert_single_vtt_to_txt(vtt_path, txt_path):
     """Convert a single VTT file to TXT format"""
     try:
-        with open(vtt_path, 'r', encoding='utf-8') as f:
-            lines = f.readlines()
-    except UnicodeDecodeError:
-        with open(vtt_path, 'r', encoding='latin-1') as f:
-            lines = f.readlines()
-    
-    cleaned = []
-    prev = None
-    
-    for line in lines:
-        line = line.strip()
-        
-        if _skip_vtt_line(line):
-            continue
-        
-        line = _clean_vtt_line(line)
-        
-        if not line:
-            continue
-        
-        # Avoid consecutive duplicates
-        if line != prev and line:
-            cleaned.append(line)
-            prev = line
-    
-    os.makedirs(os.path.dirname(txt_path), exist_ok=True)
-    with open(txt_path, 'w', encoding='utf-8') as f:
-        f.write("\n".join(cleaned))
-    
-    return True
+        try:
+            with open(vtt_path, 'r', encoding='utf-8') as f:
+                lines = f.readlines()
+        except UnicodeDecodeError:
+            with open(vtt_path, 'r', encoding='latin-1') as f:
+                lines = f.readlines()
+
+        cleaned = []
+        prev = None
+
+        for line in lines:
+            line = line.strip()
+
+            if _skip_vtt_line(line):
+                continue
+
+            line = _clean_vtt_line(line)
+
+            if not line:
+                continue
+
+            if line != prev:
+                cleaned.append(line)
+                prev = line
+
+        output_dir = os.path.dirname(txt_path) or "."
+        os.makedirs(output_dir, exist_ok=True)
+        with open(txt_path, 'w', encoding='utf-8') as f:
+            f.write("\n".join(cleaned))
+
+        return True
+    except (OSError, UnicodeError):
+        try:
+            os.remove(txt_path)
+        except OSError:
+            pass
+        return False
 
 def convert_vtt_directory_to_txt(vtt_dir, txt_dir):
     """Convert all VTT files in a directory to TXT format"""

@@ -32,10 +32,12 @@ class SimpleCache:
       the same file and simply appends missing entries.
     * ``METRICS_VERSION`` bumps no longer invalidate previously cached metrics;
       the caller only recomputes metrics that are truly absent from the cache.
-    * ``save`` merges with any existing cache for the same corpus (same
-      ``tokens`` count) that it can find — including one reached through the
-      fallback scanner — so a run with e.g. ``--fast-mode`` cannot wipe
-      slow-mode metrics computed earlier.
+    * ``save`` merges metrics only when the token count and corpus fingerprint
+      match (unless ``force_cache_same_stat`` is requested), including caches
+      reached through the fallback scanner, so a run with e.g. ``--fast-mode``
+      cannot wipe compatible slow-mode metrics computed earlier.
+    * Metric-only saves preserve compatible embeddings and remove stale
+      embeddings when the corpus fingerprint changes.
     * The fallback path scan works even when the caller passes
       ``expected_token_count=None`` (used by centroid modes, where the
       accumulated stat corpus can be slightly below the requested cap due to
@@ -557,6 +559,7 @@ class SimpleCache:
 
             existing_metrics: Dict[str, Any] = {}
             existing_tokens: Optional[int] = None
+            existing_fingerprint: Optional[str] = None
 
             # Try the canonical path first.
             if json_path.exists():
@@ -565,6 +568,7 @@ class SimpleCache:
                         existing_data = json_loads(f.read())
                     existing_metrics = existing_data.get('metrics', {}) or {}
                     existing_tokens = existing_data.get('tokens')
+                    existing_fingerprint = existing_data.get('fingerprint')
                 except Exception as exc:
                     print(
                         f"  Warning: could not read existing cache at "
@@ -588,11 +592,16 @@ class SimpleCache:
                             existing_data = json_loads(f.read())
                         existing_metrics = existing_data.get('metrics', {}) or {}
                         existing_tokens = existing_data.get('tokens')
+                        existing_fingerprint = existing_data.get('fingerprint')
                     except Exception:
                         pass
 
             # Only merge when the underlying token stream is identical.
-            if existing_tokens is not None and existing_tokens == token_count:
+            if (
+                existing_tokens is not None
+                and existing_tokens == token_count
+                and existing_fingerprint == fingerprint
+            ):
                 metrics = {**existing_metrics, **new_metrics}
                 token_count_for_cache = token_count
             elif force_cache_same_stat and existing_tokens is not None:
@@ -634,6 +643,19 @@ class SimpleCache:
                 memory_data['embeddings'] = chunk_embs
                 memory_data['mean_emb'] = mean_emb
                 memory_data['chunks'] = chunks
+            elif mean_emb is None:
+                if (
+                    existing_tokens == token_count
+                    and existing_fingerprint == fingerprint
+                ):
+                    embeddings_data = self._load_embeddings_data(npy_path)
+                    if embeddings_data:
+                        memory_data.update(embeddings_data)
+                else:
+                    try:
+                        npy_path.unlink()
+                    except FileNotFoundError:
+                        pass
 
             self._store_memory_cache(json_path, memory_data, cache_data['fingerprint'])
 

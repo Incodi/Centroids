@@ -4,8 +4,14 @@ cache/
 # Outputs
 core/data/
 demo_output/
-# Playwright files
+# Playwright artifacts
 tests/
+!tests/
+tests/*
+!tests/*.test.js
+!tests/test_*.py
+!tests/python_bridge.py
+!tests/playtest.md
 # Outside projects using this codebase
 core/atlas_gameologist.py
 gameologist/data/
@@ -30,3 +36,4 @@ incodi
 incodi.pub
 core/testnew_atlas_downloader.py
 core/output_files/
+node_modules/

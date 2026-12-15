@@ -1,0 +1,11 @@
+.git
+.venv
+venv
+__pycache__
+*.py[cod]
+.DS_Store
+cache/
+data/
+demo_output/
+tests/
+node_modules/

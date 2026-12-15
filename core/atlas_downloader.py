@@ -64,6 +64,7 @@ IDLE_TIMEOUT = 600                     # kill yt-dlp if it prints nothing for th
 STOP_AT_FIRST_ARCHIVED = True          # Stop at the first archived video (new uploads only; no older backfill)
 BGUTIL_URL = "http://127.0.0.1:4416"   # bgutil PO-token HTTP provider
 PLAYER_CLIENTS = "web_safari" #"default,mweb"        # what the old working downloader used; None = let yt-dlp choose
+YT_DLP_MIN_VERSION = "2026.12.12"
 NETWORK_RESUMES = 3                    # re-run the download this many times after a network drop
 DELETE_VTT_AFTER_CONVERT = True        # delete a VTT once its VTX + TXT exist
 REMOVE_EMPTY_VTT_DIR = False           # keep vtt_files/ around so you can see it
@@ -598,6 +599,18 @@ class SubtitleDownloader(tk.Toplevel):
         except Exception:
             version = "unknown"
         self.send_message('log', f"yt-dlp {version}  ({self.get_yt_dlp_path()})")
+        try:
+            parsed_version = tuple(int(part) for part in re.findall(r'\d+', version)[:3])
+            minimum_version = tuple(int(part) for part in YT_DLP_MIN_VERSION.split('.'))
+            if len(parsed_version) < len(minimum_version):
+                parsed_version += (0,) * (len(minimum_version) - len(parsed_version))
+            if parsed_version < minimum_version:
+                self.send_message(
+                    'warning',
+                    f"yt-dlp is older than the supported minimum {YT_DLP_MIN_VERSION}. "
+                    "Update with: pipx upgrade yt-dlp")
+        except (TypeError, ValueError):
+            pass
 
         self._deno_path = shutil.which("deno", path=self.env["PATH"])
         if self._deno_path:

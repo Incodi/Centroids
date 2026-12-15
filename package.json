@@ -1,0 +1,10 @@
+{
+  "name": "centroids-python-test-runner",
+  "private": true,
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.1"
+  }
+}
