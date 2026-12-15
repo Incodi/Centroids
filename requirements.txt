@@ -8,6 +8,9 @@ umap-learn
 plotly
 lexicalrichness
 vaderSentiment
+tomotopy
+yt-dlp[curl-cffi]>=2026.12.12
+bgutil-ytdlp-pot-provider>=2.0.2
 
 # Optional dependencies
 orjson
